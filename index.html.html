@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>OptionDesk v2.1 Stable Mobile</title>
+<style>
+:root{
+  --bg:#05070b;--card:#0b1118;--card2:#101823;--line:#1e2d3e;
+  --text:#d9e7f2;--muted:#6f879b;--cyan:#00d4f0;--green:#34f58a;
+  --yellow:#ffbe38;--red:#ff4966;--blue:#4dcaff;--purple:#b87aff;
+  --shadow:0 14px 40px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:radial-gradient(900px 500px at 100% -10%,rgba(0,212,240,.18),transparent 60%),
+  radial-gradient(600px 400px at -10% 100%,rgba(52,245,138,.13),transparent 60%),var(--bg);
+  color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Arial,sans-serif;
+  font-size:14px;min-height:100vh;padding-bottom:96px;-webkit-tap-highlight-color:transparent;
+}
+body.modal-open{overflow:hidden}
+header{
+  position:sticky;top:0;z-index:20;background:rgba(5,7,11,.84);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);padding:14px 14px 10px;
+}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.5px}.logo span{color:var(--cyan)}
+.sub{color:var(--muted);font-size:11px;margin-top:3px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:12px 14px 6px;position:sticky;top:69px;z-index:18;background:rgba(5,7,11,.72);backdrop-filter:blur(16px)}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:8px 12px;font-size:12px;white-space:nowrap}
+.tab.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,212,240,.08)}
+main{padding:10px 14px}
+.grid{display:grid;gap:10px}
+.stats{grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){main{max-width:1180px;margin:0 auto}.stats{grid-template-columns:repeat(5,1fr)}.trade-grid{grid-template-columns:1.1fr .9fr}.positions{grid-template-columns:repeat(2,1fr)}}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,.01)),var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.stat{padding:14px}.label{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.9px}.value{font-size:21px;font-weight:800;margin-top:5px}.cyan{color:var(--cyan)}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.muted{color:var(--muted)}
+.section-title{font-weight:800;font-size:15px;margin:18px 2px 9px;display:flex;justify-content:space-between;align-items:center}
+.btn{border:0;border-radius:12px;padding:11px 14px;background:var(--cyan);color:#001014;font-weight:800;font-size:13px;cursor:pointer;touch-action:manipulation}
+.btn.secondary{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:rgba(255,73,102,.13);color:var(--red);border:1px solid rgba(255,73,102,.35)}
+.btn.small{padding:8px 10px;border-radius:10px;font-size:12px}
+input,select,textarea{
+  width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--text);
+  padding:11px 12px;font-size:16px;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
+.form{padding:14px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field.full{grid-column:1/-1}
+.field label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.8px;margin:0 0 5px 3px}
+.hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px}
+.position{padding:13px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.ticker{font-size:20px;font-weight:900;color:var(--cyan)}
+.badge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:800;border:1px solid var(--line);color:var(--muted);margin-left:5px}
+.badge.open{color:var(--cyan);background:rgba(0,212,240,.08);border-color:rgba(0,212,240,.28)}
+.badge.assigned{color:var(--yellow);background:rgba(255,190,56,.08);border-color:rgba(255,190,56,.28)}
+.badge.closed{color:var(--green);background:rgba(52,245,138,.08);border-color:rgba(52,245,138,.28)}
+.badge.alert{color:var(--red);background:rgba(255,73,102,.09);border-color:rgba(255,73,102,.3)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.metric{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.055);border-radius:12px;padding:9px}
+.metric .m-label{font-size:10px;color:var(--muted)}.metric .m-val{font-size:15px;font-weight:800;margin-top:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.progress{height:8px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden;margin-top:8px}
+.progress>div{height:100%;border-radius:999px}
+.reco{margin-top:12px;padding:11px;border-radius:13px;border:1px solid var(--line);font-weight:800}
+.reco.hold{color:var(--green);background:rgba(52,245,138,.06);border-color:rgba(52,245,138,.25)}
+.reco.close{color:var(--yellow);background:rgba(255,190,56,.07);border-color:rgba(255,190,56,.28)}
+.reco.defend{color:var(--red);background:rgba(255,73,102,.08);border-color:rgba(255,73,102,.3)}
+.reco.watch{color:var(--cyan);background:rgba(0,212,240,.07);border-color:rgba(0,212,240,.25)}
+.modal{
+  position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);display:none;align-items:flex-end;
+}
+.modal.show{display:flex}
+.sheet{width:100%;max-height:92dvh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:14px;box-shadow:var(--shadow);-webkit-overflow-scrolling:touch}
+@media(min-width:760px){.modal{align-items:center;justify-content:center}.sheet{max-width:760px;border-radius:22px}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.sheet-title{font-weight:900;font-size:18px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.table{width:100%;border-collapse:collapse;font-size:12px}.table th,.table td{padding:8px;border-bottom:1px solid var(--line);text-align:left}.table th{color:var(--muted);font-size:10px}
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:25;border-radius:999px;padding:15px 18px;box-shadow:0 10px 28px rgba(0,212,240,.25)}
+.notice{padding:12px;border-radius:14px;border:1px solid rgba(255,190,56,.3);background:rgba(255,190,56,.06);color:#ffd37a;line-height:1.55}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span>Option</span>Desk v2.1</div>
+  <div class="sub">Stable Mobile · Wheel monitor · Sell Put / Covered Call · Local saved</div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="dashboard">Dashboard</button>
+  <button class="tab" data-tab="positions">Positions</button>
+  <button class="tab" data-tab="portfolio">Portfolio</button>
+  <button class="tab" data-tab="settings">Settings</button>
+</nav>
+
+<main>
+  <section id="dashboard" class="page"></section>
+  <section id="positions" class="page" style="display:none"></section>
+  <section id="portfolio" class="page" style="display:none"></section>
+  <section id="settings" class="page" style="display:none"></section>
+</main>
+
+<button class="btn fab" id="addTradeBtn" type="button">+ Trade</button>
+
+<div class="modal" id="tradeModal" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <div class="sheet-title" id="modalTitle">Add Trade</div>
+      <button class="btn secondary small" id="closeTradeBtn" type="button">Close</button>
+    </div>
+    <form id="tradeForm" class="form card">
+      <div class="form-grid">
+        <input type="hidden" id="id" />
+        <div class="field"><label>Trade Date</label><input type="date" id="tradeDate" required /></div>
+        <div class="field"><label>Ticker</label><input id="ticker" placeholder="NVDA" required /></div>
+        <div class="field"><label>Strategy</label><select id="strategy"><option>SELL_PUT</option><option>COVERED_CALL</option></select></div>
+        <div class="field"><label>Status</label><select id="status"><option>OPEN</option><option>ASSIGNED</option><option>CLOSED</option><option>ROLLED</option><option>EXPIRED</option></select></div>
+        <div class="field"><label>Contracts</label><input type="number" id="contracts" min="1" step="1" value="1" required /></div>
+        <div class="field"><label>Strike</label><input type="number" id="strike" step="0.01" required /></div>
+        <div class="field"><label>Expiry</label><input type="date" id="expiry" required /></div>
+        <div class="field"><label>Premium Sold</label><input type="number" id="premium" step="0.01" placeholder="3.20" required /></div>
+        <div class="field"><label>Current Option Price</label><input type="number" id="currentOption" step="0.01" placeholder="buy-to-close price" /></div>
+        <div class="field"><label>Spot Price</label><input type="number" id="spot" step="0.01" placeholder="current stock price" /></div>
+        <div class="field"><label>Close Price</label><input type="number" id="closePrice" step="0.01" placeholder="if closed" /></div>
+        <div class="field"><label>Assigned Shares</label><input type="number" id="shares" step="1" placeholder="auto if assigned" /></div>
+        <div class="field full"><label>Notes</label><textarea id="notes" rows="2" placeholder="optional"></textarea></div>
+      </div>
+      <div class="hint">DTE 会自动用 Expiry - 今天计算；Original DTE 会用 Expiry - Trade Date 计算。</div>
+      <div class="actions">
+        <button class="btn" type="submit">Save</button>
+        <button class="btn secondary" id="cancelTradeBtn" type="button">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="analyzeModal" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <div class="sheet-title" id="analyzeTitle">Early Close</div>
+      <button class="btn secondary small" id="closeAnalyzeBtn" type="button">Close</button>
+    </div>
+    <div id="analyzeBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const TICKERS = ["AVGO","CLS","AMD","NVDA","SNDK","WDC","LULU","CONY","PBR","CRWD","MU","TSLA"];
+const KEY = "optiondesk_v21_stable_mobile";
+
+const todayISO = () => new Date().toISOString().slice(0,10);
+const daysBetween = (a,b) => {
+  if(!a || !b) return 0;
+  return Math.ceil((new Date(b+"T00:00:00") - new Date(a+"T00:00:00"))/86400000);
+};
+const dte = exp => exp ? daysBetween(todayISO(), exp) : 0;
+const money = v => (Number(v)||0).toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0});
+const pct = v => (Number(v)||0).toFixed(1)+"%";
+
+let state = safeLoad() || {
+  cashReserve: 50000,
+  targetAnnualReturn: 20,
+  maxCashUsagePct: 80,
+  maxTickerPct: 22,
+  trades: []
+};
+let currentTab = "dashboard";
+
+function safeLoad(){
+  try { return JSON.parse(localStorage.getItem(KEY)||"null"); } catch(e){ return null; }
+}
+function persist(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+const $ = id => document.getElementById(id);
+
+function showModal(id){
+  const m = $(id);
+  if(!m) return;
+  m.classList.add("show");
+  m.setAttribute("aria-hidden","false");
+  document.body.classList.add("modal-open");
+}
+function hideModal(id){
+  const m = $(id);
+  if(!m) return;
+  m.classList.remove("show");
+  m.setAttribute("aria-hidden","true");
+  if(!$("tradeModal").classList.contains("show") && !$("analyzeModal").classList.contains("show")){
+    document.body.classList.remove("modal-open");
+  }
+}
+function openTrade(id){
+  const t = state.trades.find(x=>String(x.id)===String(id));
+  $("modalTitle").textContent = t ? "Edit Trade" : "Add Trade";
+  ["id","tradeDate","ticker","strategy","status","contracts","strike","expiry","premium","currentOption","spot","closePrice","shares","notes"].forEach(k=>{
+    const el=$(k); if(el) el.value="";
+  });
+  $("tradeDate").value = todayISO();
+  $("strategy").value = "SELL_PUT";
+  $("status").value = "OPEN";
+  $("contracts").value = 1;
+  if(t){
+    Object.keys(t).forEach(k=>{
+      const el=$(k);
+      if(el) el.value = t[k] ?? "";
+    });
+  }
+  showModal("tradeModal");
+  setTimeout(()=> $("ticker") && $("ticker").focus(), 80);
+}
+function closeTrade(){ hideModal("tradeModal"); }
+
+function saveTrade(e){
+  e.preventDefault();
+  const g=id=>$(id).value;
+  const trade = {
+    id: g("id") || String(Date.now()),
+    tradeDate: g("tradeDate"),
+    ticker: g("ticker").toUpperCase().trim(),
+    strategy: g("strategy"),
+    status: g("status"),
+    contracts: +g("contracts"),
+    strike: +g("strike"),
+    expiry: g("expiry"),
+    premium: +g("premium"),
+    currentOption: g("currentOption")==="" ? null : +g("currentOption"),
+    spot: g("spot")==="" ? null : +g("spot"),
+    closePrice: g("closePrice")==="" ? null : +g("closePrice"),
+    shares: g("shares")==="" ? null : +g("shares"),
+    notes: g("notes")
+  };
+  if(trade.status==="ASSIGNED" && !trade.shares) trade.shares = trade.contracts*100;
+  const idx = state.trades.findIndex(x=>String(x.id)===String(trade.id));
+  if(idx>=0) state.trades[idx]=trade; else state.trades.push(trade);
+  persist();
+  closeTrade();
+  render();
+}
+function deleteTrade(id){
+  if(confirm("Delete this trade?")){
+    state.trades = state.trades.filter(t=>String(t.id)!==String(id));
+    persist(); render();
+  }
+}
+function updateSetting(k,v){
+  state[k]=Number(v);
+  persist(); render();
+}
+
+function calc(t){
+  const contracts = +t.contracts || 0, premium=+t.premium||0, cur=+(t.currentOption??0), strike=+t.strike||0, spot=+(t.spot??0);
+  const originalDTE = Math.max(daysBetween(t.tradeDate,t.expiry),0);
+  const remainingDTE = Math.max(dte(t.expiry),0);
+  const notional = strike*100*contracts;
+  const maxLoss = t.strategy==="SELL_PUT" ? Math.max(notional - premium*100*contracts,0) : 0;
+  const pnlOpen = (premium-cur)*100*contracts;
+  const pnlClosed = t.closePrice!==null ? (premium-(+t.closePrice))*100*contracts : null;
+  const pnl = ["CLOSED","ROLLED","EXPIRED"].includes(t.status) ? (pnlClosed??pnlOpen) : pnlOpen;
+  const profitPct = premium>0 ? ((premium-cur)/premium)*100 : 0;
+  const remainingValue = cur*100*contracts;
+  const annualRemaining = remainingDTE>0 && notional>0 ? (remainingValue/notional)*(365/remainingDTE)*100 : 0;
+  const itm = t.strategy==="SELL_PUT" ? (spot>0 && spot<strike) : (spot>0 && spot>strike);
+  let score = 0;
+  if(profitPct>=80 && remainingDTE>14) score+=35;
+  if(remainingDTE<=7) score+=30; else if(remainingDTE<=14) score+=20; else if(remainingDTE<=30) score+=8;
+  if(itm) score+=30;
+  if(annualRemaining < state.targetAnnualReturn && profitPct>50) score+=20;
+  score = Math.min(100, Math.max(0, score));
+  let action = "✅ HOLD", cls="hold";
+  if(itm){ action = "🔥 DEFEND / ROLL"; cls="defend"; }
+  else if(profitPct>=80 && remainingDTE>14){ action = "💰 TAKE PROFIT"; cls="close"; }
+  else if(remainingDTE<=7){ action = "⚠️ GAMMA WATCH"; cls="watch"; }
+  else if(annualRemaining < state.targetAnnualReturn && profitPct>50){ action = "💸 CLOSE: low remaining return"; cls="close"; }
+  return {originalDTE,remainingDTE,notional,maxLoss,pnl,profitPct,remainingValue,annualRemaining,itm,score,action,cls};
+}
+function openOptionTrades(){return state.trades.filter(t=>t.status==="OPEN");}
+function assignedTrades(){return state.trades.filter(t=>t.status==="ASSIGNED");}
+function activeTrades(){return state.trades.filter(t=>["OPEN","ASSIGNED"].includes(t.status));}
+function portfolio(){
+  const open = openOptionTrades(), assigned = assignedTrades();
+  const totalNotional = open.reduce((a,t)=>a+calc(t).notional,0);
+  const cashUsagePct = state.cashReserve>0 ? totalNotional/state.cashReserve*100 : 0;
+  const unreal = open.reduce((a,t)=>a+calc(t).pnl,0);
+  const realized = state.trades.filter(t=>["CLOSED","ROLLED","EXPIRED"].includes(t.status)).reduce((a,t)=>a+calc(t).pnl,0);
+  const byTicker = {};
+  open.forEach(t=>{byTicker[t.ticker]=(byTicker[t.ticker]||0)+calc(t).notional});
+  return {open,assigned,totalNotional,cashUsagePct,unreal,realized,byTicker};
+}
+function statCard(label,value,cls=""){return `<div class="card stat"><div class="label">${label}</div><div class="value ${cls}">${value}</div></div>`}
+function positionCard(t,c){
+  const statusCls = t.status==="ASSIGNED"?"assigned":t.status==="OPEN"?"open":"closed";
+  return `<div class="card position">
+    <div class="row">
+      <div><span class="ticker">${escapeHtml(t.ticker)}</span><span class="badge ${statusCls}">${escapeHtml(t.status)}</span><span class="badge">${escapeHtml(t.strategy.replace("_"," "))}</span></div>
+      <div class="${c.pnl>=0?"green":"red"}" style="font-weight:900">${money(c.pnl)}</div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="m-label">DTE</div><div class="m-val ${c.remainingDTE<=7?"red":c.remainingDTE<=21?"yellow":""}">${c.remainingDTE}d</div></div>
+      <div class="metric"><div class="m-label">Profit %</div><div class="m-val ${c.profitPct>=50?"green":""}">${pct(c.profitPct)}</div></div>
+      <div class="metric"><div class="m-label">Risk Score</div><div class="m-val ${c.score>=70?"red":c.score>=45?"yellow":"green"}">${c.score}</div></div>
+      <div class="metric"><div class="m-label">Strike</div><div class="m-val">$${Number(t.strike||0).toFixed(2)}</div></div>
+      <div class="metric"><div class="m-label">Premium</div><div class="m-val">$${Number(t.premium||0).toFixed(2)}</div></div>
+      <div class="metric"><div class="m-label">Current</div><div class="m-val">${t.currentOption===null || t.currentOption==="" ? "—" : "$"+Number(t.currentOption).toFixed(2)}</div></div>
+    </div>
+    <div class="reco ${c.cls}">${c.action}</div>
+    <div class="hint">Trade: ${escapeHtml(t.tradeDate)} · Exp: ${escapeHtml(t.expiry)} · Original DTE: ${c.originalDTE}d · Remaining annual return: ${pct(c.annualRemaining)}</div>
+    <div class="actions">
+      ${t.status==="OPEN"?`<button class="btn small js-analyze" type="button" data-id="${escapeAttr(t.id)}">⚡ Analyze</button>`:""}
+      <button class="btn secondary small js-edit" type="button" data-id="${escapeAttr(t.id)}">Edit</button>
+      <button class="btn danger small js-delete" type="button" data-id="${escapeAttr(t.id)}">Delete</button>
+    </div>
+  </div>`;
+}
+function renderDashboard(){
+  const p=portfolio();
+  const allow = p.cashUsagePct < state.maxCashUsagePct;
+  const worst = openOptionTrades().map(t=>({t,c:calc(t)})).sort((a,b)=>b.c.score-a.c.score)[0];
+  $("dashboard").innerHTML = `
+  <div class="grid stats">
+    ${statCard("Open Options",p.open.length,"cyan")}
+    ${statCard("Assigned",p.assigned.length,"yellow")}
+    ${statCard("Cash Usage",pct(p.cashUsagePct),p.cashUsagePct>state.maxCashUsagePct?"red":"green")}
+    ${statCard("Unrealized P/L",money(p.unreal),p.unreal>=0?"green":"red")}
+    ${statCard("Total Risk Notional",money(p.totalNotional),"")}
+  </div>
+  <div class="section-title">Trading Gate</div>
+  <div class="card position">
+    <div class="row"><div><div class="label">Can open new sell put?</div><div class="value ${allow?"green":"red"}">${allow?"YES":"NO"}</div></div><div class="badge ${allow?"open":"alert"}">${pct(p.cashUsagePct)} used</div></div>
+    <div class="progress"><div style="width:${Math.min(p.cashUsagePct,100)}%;background:${allow?"var(--green)":"var(--red)"}"></div></div>
+    <div class="hint">规则：Cash Usage 高于 ${state.maxCashUsagePct}% 时，系统建议停止新增 Sell Put，优先平仓/降低风险。</div>
+  </div>
+  ${worst ? `<div class="section-title">Highest Risk Position</div>${positionCard(worst.t,worst.c)}` : `<div class="empty card">还没有仓位。点右下角 + Trade 开始。</div>`}`;
+}
+function renderPositions(){
+  const rows = activeTrades().sort((a,b)=>calc(b).score-calc(a).score);
+  $("positions").innerHTML = `<div class="section-title">Positions <span class="muted">${rows.length}</span></div>
+  <div class="positions grid">${rows.length ? rows.map(t=>positionCard(t,calc(t))).join("") : `<div class="empty card">No active positions.</div>`}</div>`;
+}
+function renderPortfolio(){
+  const p=portfolio();
+  const tickerRows = Object.entries(p.byTicker).sort((a,b)=>b[1]-a[1]).map(([tk,v])=>{
+    const percent = p.totalNotional ? v/p.totalNotional*100 : 0;
+    const bad = percent>state.maxTickerPct;
+    return `<tr><td>${escapeHtml(tk)}</td><td>${money(v)}</td><td class="${bad?"red":"green"}">${pct(percent)}</td><td>${bad?"⚠️ Too concentrated":"OK"}</td></tr>`;
+  }).join("");
+  $("portfolio").innerHTML = `
+  <div class="grid stats">
+    ${statCard("Cash Reserve",money(state.cashReserve),"cyan")}
+    ${statCard("Option Notional",money(p.totalNotional),"")}
+    ${statCard("Cash Usage",pct(p.cashUsagePct),p.cashUsagePct>state.maxCashUsagePct?"red":"green")}
+    ${statCard("Realized P/L",money(p.realized),p.realized>=0?"green":"red")}
+  </div>
+  <div class="section-title">Ticker Concentration</div>
+  <div class="card position">
+    <table class="table"><thead><tr><th>Ticker</th><th>Notional</th><th>%</th><th>Status</th></tr></thead><tbody>${tickerRows || `<tr><td colspan="4" class="muted">No open positions</td></tr>`}</tbody></table>
+  </div>
+  <div class="section-title">Assigned Stock</div>
+  <div class="card position">
+    ${assignedTrades().length ? assignedTrades().map(t=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><b>${escapeHtml(t.ticker)}</b><div class="hint">${t.shares||t.contracts*100} shares assigned @ strike $${t.strike}</div></div><button class="btn secondary small js-edit" type="button" data-id="${escapeAttr(t.id)}">Edit</button></div>`).join("") : `<div class="empty">No assigned shares.</div>`}
+  </div>`;
+}
+function renderSettings(){
+ $("settings").innerHTML = `<div class="section-title">Settings</div>
+ <div class="card form">
+   <div class="form-grid">
+    <div class="field"><label>Cash Reserve</label><input type="number" value="${state.cashReserve}" data-setting="cashReserve" /></div>
+    <div class="field"><label>Target Annual Return %</label><input type="number" value="${state.targetAnnualReturn}" data-setting="targetAnnualReturn" /></div>
+    <div class="field"><label>Max Cash Usage %</label><input type="number" value="${state.maxCashUsagePct}" data-setting="maxCashUsagePct" /></div>
+    <div class="field"><label>Max Ticker Concentration %</label><input type="number" value="${state.maxTickerPct}" data-setting="maxTickerPct" /></div>
+   </div>
+   <div class="section-title">Ticker Universe</div>
+   <div class="notice">${TICKERS.join(" · ")}<br><br>v2.1 先用手动输入当前股票/期权价格；后续 v3 可以接 API 做实时价格。</div>
+ </div>`;
+}
+function analyze(id){
+  const t=state.trades.find(x=>String(x.id)===String(id)); if(!t)return;
+  const c=calc(t);
+  $("analyzeTitle").textContent = `⚡ ${t.ticker} ${t.strategy} $${t.strike}`;
+  $("analyzeBody").innerHTML = `
+   <div class="grid stats">
+    ${statCard("Current P/L",money(c.pnl),c.pnl>=0?"green":"red")}
+    ${statCard("Profit Locked",pct(c.profitPct),c.profitPct>=50?"green":"")}
+    ${statCard("Remaining Value",money(c.remainingValue),"yellow")}
+    ${statCard("Remaining Ann Ret",pct(c.annualRemaining),c.annualRemaining<state.targetAnnualReturn?"yellow":"green")}
+   </div>
+   <div class="card position" style="margin-top:10px">
+    <div class="reco ${c.cls}">${c.action}</div>
+    <div class="hint">
+      逻辑：如果已赚 ≥80% 且 DTE >14 天，通常建议平仓释放资金；如果 ITM，优先考虑防守/roll；
+      如果剩余年化收益低于你的目标 ${state.targetAnnualReturn}%，并且已经赚过半，系统倾向建议 close。
+    </div>
+   </div>
+   ${positionCard(t,c)}
+  `;
+  showModal("analyzeModal");
+}
+function closeAnalyze(){ hideModal("analyzeModal"); }
+
+function render(){
+  renderDashboard(); renderPositions(); renderPortfolio(); renderSettings();
+}
+
+function escapeHtml(s){
+  return String(s??"").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function escapeAttr(s){ return escapeHtml(s).replace(/"/g,'&quot;'); }
+
+function bindEvents(){
+  $("addTradeBtn").addEventListener("click", ()=>openTrade());
+  $("closeTradeBtn").addEventListener("click", closeTrade);
+  $("cancelTradeBtn").addEventListener("click", closeTrade);
+  $("closeAnalyzeBtn").addEventListener("click", closeAnalyze);
+  $("tradeForm").addEventListener("submit", saveTrade);
+
+  document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click", ()=>{
+    currentTab=btn.dataset.tab;
+    document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));
+    document.querySelectorAll(".page").forEach(p=>p.style.display=p.id===currentTab?"block":"none");
+  }));
+
+  document.body.addEventListener("click", e=>{
+    const edit = e.target.closest(".js-edit");
+    if(edit){ openTrade(edit.dataset.id); return; }
+    const del = e.target.closest(".js-delete");
+    if(del){ deleteTrade(del.dataset.id); return; }
+    const an = e.target.closest(".js-analyze");
+    if(an){ analyze(an.dataset.id); return; }
+
+    if(e.target.id==="tradeModal") closeTrade();
+    if(e.target.id==="analyzeModal") closeAnalyze();
+  });
+
+  document.body.addEventListener("change", e=>{
+    const el = e.target.closest("[data-setting]");
+    if(el) updateSetting(el.dataset.setting, el.value);
+  });
+
+  document.addEventListener("keydown", e=>{
+    if(e.key==="Escape"){ closeTrade(); closeAnalyze(); }
+  });
+}
+
+document.addEventListener("DOMContentLoaded", ()=>{
+  bindEvents();
+  render();
+});
+
+window.OptionDeskDebug = {
+  openTrade, closeTrade, analyze, state:()=>state, reset:()=>{localStorage.removeItem(KEY); location.reload();}
+};
+
+})();
+</script>
+</body>
+</html>
